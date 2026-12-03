@@ -2,8 +2,8 @@
 name = "sigmaos_desktop_library"
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
-description = "SigmaOS desktop-library component inspired by Linux Mint / Omarchy / Arch Linux."
+license = "GPL-3.0-or-later"
+description = "SigmaOS desktop-library component SigmaOS-native component"
 
 [lib]
 name = "sigmaos_desktop_library"
