@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -23,6 +24,8 @@ pub enum DesktopError {
     EmptyExec,
     /// General key must not be empty
     EmptyGeneral,
+    /// Filesystem error
+    Io(String),
 }
 
 impl fmt::Display for DesktopError {
@@ -36,6 +39,7 @@ impl fmt::Display for DesktopError {
             Self::DuplicateBind(x) => write!(f, "identical keybind already configured: {x}"),
             Self::EmptyExec => write!(f, "exec-once command must not be empty"),
             Self::EmptyGeneral => write!(f, "general key must not be empty"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -43,7 +47,7 @@ impl fmt::Display for DesktopError {
 impl std::error::Error for DesktopError {}
 
 /// A Hyprland/SigmaOS-style keybind: `mods, key, dispatcher, arg`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Keybind {
     /// Modifier string, e.g. `SUPER`, `SUPER SHIFT`, `ALT`.
     pub mods: String,
@@ -56,7 +60,7 @@ pub struct Keybind {
 }
 
 /// Desktop shell configuration (Hyprland/waybar/SigmaOS inspired).
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct DesktopConfig {
     general: BTreeMap<String, String>,
     monitors: Vec<String>,
@@ -138,6 +142,74 @@ impl DesktopConfig {
         }
         self.exec_once.push(cmd);
         Ok(())
+    }
+
+    /// Get a general option value.
+    pub fn get(&self, key: &str) -> Option<&str> {
+        self.general.get(key).map(String::as_str)
+    }
+
+    /// All general options.
+    pub fn general_options(&self) -> &BTreeMap<String, String> {
+        &self.general
+    }
+
+    /// Monitor specs.
+    pub fn monitors(&self) -> &[String] {
+        &self.monitors
+    }
+
+    /// Keybinds.
+    pub fn binds(&self) -> &[Keybind] {
+        &self.binds
+    }
+
+    /// exec-once commands.
+    pub fn exec_once_commands(&self) -> &[String] {
+        &self.exec_once
+    }
+
+    /// Parse Hyprland/SigmaOS-style config text back into a DesktopConfig.
+    pub fn parse(text: &str) -> Result<Self, DesktopError> {
+        let mut cfg = Self::new();
+        for raw in text.lines() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix("monitor=") {
+                cfg.monitor(rest.trim())?;
+            } else if let Some(rest) = line.strip_prefix("bind=") {
+                let parts: Vec<&str> = rest.split(',').map(|p| p.trim()).collect();
+                if parts.len() != 4 {
+                    return Err(DesktopError::BadBind(line.to_string()));
+                }
+                cfg.keybind(parts[0], parts[1], parts[2], parts[3])?;
+            } else if let Some(rest) = line.strip_prefix("exec-once") {
+                let cmd = rest.trim_start_matches(['=', ' ']).trim();
+                if !cmd.is_empty() {
+                    cfg.exec_once(cmd)?;
+                }
+            } else if let Some(eq) = line.find('=') {
+                let k = line[..eq].trim();
+                let v = line[eq + 1..].trim();
+                if !k.is_empty() && !k.contains(' ') {
+                    cfg.general(k, v)?;
+                }
+            }
+        }
+        Ok(cfg)
+    }
+
+    /// Load config from a file (parses rendered format).
+    pub fn load(path: impl AsRef<std::path::Path>) -> Result<Self, DesktopError> {
+        let text = std::fs::read_to_string(path).map_err(|e| DesktopError::Io(e.to_string()))?;
+        Self::parse(&text)
+    }
+
+    /// Save rendered config to a file.
+    pub fn save(&self, path: impl AsRef<std::path::Path>) -> Result<(), DesktopError> {
+        std::fs::write(path, self.render()).map_err(|e| DesktopError::Io(e.to_string()))
     }
 
     /// Render deterministic config text (SigmaOS/Hyprland `key = value` style).
