@@ -1,6 +1,6 @@
 ---
 name: sigmaos-desktop-library-maintenance
-description: Maintain SigmaOS-desktop-library (system): Shared desktop library (settings, icons, xapp glue)
+description: "Maintain SigmaOS-desktop-library (system): Shared desktop library (settings, icons, xapp glue)"
 ---
 
 # SigmaOS-desktop-library Maintenance & Parity Skill
