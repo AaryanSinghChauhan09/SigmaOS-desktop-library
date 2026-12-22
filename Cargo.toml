@@ -3,7 +3,7 @@ name = "sigmaos_desktop_library"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS desktop-library component SigmaOS-native component"
+description = "Shared desktop library (settings, icons, xapp glue)"
 
 [lib]
 name = "sigmaos_desktop_library"
