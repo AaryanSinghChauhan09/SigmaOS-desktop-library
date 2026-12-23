@@ -63,5 +63,5 @@ rather than hand-editing._
 
 ## Depends on
 
-- [SigmaOS-desktop](https://github.com/AaryanSinghChauhan09/SigmaOS-desktop) — Desktop environment component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
+- [SigmaOS-desktop](https://github.com/AaryanSinghChauhan09/SigmaOS-desktop) — Desktop session helper for SigmaOS — Hyprland session doctor, config validation, wallpaper/theme management, lock/idle, session info (compositor itself is SigmaOS-wayland-compositor)
 - [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — Base system orchestration, process supervision, and resource management
