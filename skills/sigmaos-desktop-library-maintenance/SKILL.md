@@ -21,7 +21,7 @@ Use this skill whenever modifying `SigmaOS-desktop-library` code, tests, manifes
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 4 |
 | **Provides** | None declared |
-| **Depends on** | None declared |
+| **Depends on** | "SigmaOS-desktop", "SigmaOS-system" |
 
 ## 2. Current Status
 
